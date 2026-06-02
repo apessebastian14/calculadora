@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .calculator {
+      background: #1e1e2e;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      width: 320px;
+    }
+
+    .display {
+      background: #12121f;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      text-align: right;
+      min-height: 90px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .display .expression {
+      color: #6c6c8a;
+      font-size: 14px;
+      min-height: 20px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .display .result {
+      color: #e0e0f0;
+      font-size: 36px;
+      font-weight: 300;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 500;
+      cursor: pointer;
+      height: 60px;
+      transition: transform 0.1s, opacity 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.94);
+      opacity: 0.85;
+    }
+
+    .btn-number {
+      background: #2a2a3e;
+      color: #e0e0f0;
+    }
+
+    .btn-number:hover {
+      background: #33334a;
+    }
+
+    .btn-operator {
+      background: #3a3a5c;
+      color: #a0a0e0;
+    }
+
+    .btn-operator:hover {
+      background: #44446a;
+    }
+
+    .btn-equals {
+      background: linear-gradient(135deg, #6c63ff, #4c40d4);
+      color: #fff;
+      grid-column: span 2;
+    }
+
+    .btn-equals:hover {
+      background: linear-gradient(135deg, #7c73ff, #5c50e4);
+    }
+
+    .btn-clear {
+      background: #3d1f2e;
+      color: #ff6b8a;
+    }
+
+    .btn-clear:hover {
+      background: #4d2a3a;
+    }
+
+    .btn-backspace {
+      background: #2a2a3e;
+      color: #ff9f6b;
+    }
+
+    .btn-backspace:hover {
+      background: #33334a;
+    }
+
+    .btn-decimal {
+      background: #2a2a3e;
+      color: #e0e0f0;
+    }
+
+    .btn-decimal:hover {
+      background: #33334a;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="display">
+      <div class="expression" id="expression"></div>
+      <div class="result" id="result">0</div>
+    </div>
+    <div class="buttons">
+      <button class="btn-clear" onclick="clearAll()">AC</button>
+      <button class="btn-backspace" onclick="backspace()">⌫</button>
+      <button class="btn-operator" onclick="inputOperator('%')">%</button>
+      <button class="btn-operator" onclick="inputOperator('/')">÷</button>
+
+      <button class="btn-number" onclick="inputDigit('7')">7</button>
+      <button class="btn-number" onclick="inputDigit('8')">8</button>
+      <button class="btn-number" onclick="inputDigit('9')">9</button>
+      <button class="btn-operator" onclick="inputOperator('*')">×</button>
+
+      <button class="btn-number" onclick="inputDigit('4')">4</button>
+      <button class="btn-number" onclick="inputDigit('5')">5</button>
+      <button class="btn-number" onclick="inputDigit('6')">6</button>
+      <button class="btn-operator" onclick="inputOperator('-')">−</button>
+
+      <button class="btn-number" onclick="inputDigit('1')">1</button>
+      <button class="btn-number" onclick="inputDigit('2')">2</button>
+      <button class="btn-number" onclick="inputDigit('3')">3</button>
+      <button class="btn-operator" onclick="inputOperator('+')">+</button>
+
+      <button class="btn-number" onclick="inputDigit('0')" style="grid-column: span 2;">0</button>
+      <button class="btn-decimal" onclick="inputDecimal()">.</button>
+      <button class="btn-equals" onclick="calculate()" style="grid-column: span 1;">=</button>
+    </div>
+  </div>
+
+  <script>
+    let current = '0';
+    let expression = '';
+    let justCalculated = false;
+
+    const resultEl = document.getElementById('result');
+    const expressionEl = document.getElementById('expression');
+
+    function updateDisplay() {
+      resultEl.textContent = current;
+      expressionEl.textContent = expression;
+    }
+
+    function inputDigit(digit) {
+      if (justCalculated) {
+        current = digit;
+        expression = '';
+        justCalculated = false;
+      } else {
+        current = current === '0' ? digit : current + digit;
+      }
+      updateDisplay();
+    }
+
+    function inputDecimal() {
+      if (justCalculated) {
+        current = '0.';
+        expression = '';
+        justCalculated = false;
+      } else if (!current.includes('.')) {
+        current += '.';
+      }
+      updateDisplay();
+    }
+
+    function inputOperator(op) {
+      justCalculated = false;
+      const displayOp = { '*': '×', '/': '÷', '+': '+', '-': '−', '%': '%' }[op];
+
+      if (expression && /[+\-×÷%]$/.test(expression.trimEnd())) {
+        expression = expression.trimEnd().slice(0, -1) + ' ' + displayOp + ' ';
+      } else {
+        expression += current + ' ' + displayOp + ' ';
+        current = '0';
+      }
+      updateDisplay();
+    }
+
+    function calculate() {
+      if (!expression) return;
+
+      const fullExpr = expression + current;
+      expressionEl.textContent = fullExpr + ' =';
+
+      try {
+        const evalExpr = fullExpr
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/−/g, '-');
+
+        let result = Function('"use strict"; return (' + evalExpr + ')')();
+
+        if (!isFinite(result)) {
+          current = 'Error';
+        } else {
+          current = parseFloat(result.toFixed(10)).toString();
+        }
+      } catch {
+        current = 'Error';
+      }
+
+      expression = '';
+      justCalculated = true;
+      updateDisplay();
+    }
+
+    function clearAll() {
+      current = '0';
+      expression = '';
+      justCalculated = false;
+      updateDisplay();
+    }
+
+    function backspace() {
+      if (justCalculated) return;
+      current = current.length > 1 ? current.slice(0, -1) : '0';
+      updateDisplay();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key >= '0' && e.key <= '9') inputDigit(e.key);
+      else if (e.key === '.') inputDecimal();
+      else if (e.key === '+') inputOperator('+');
+      else if (e.key === '-') inputOperator('-');
+      else if (e.key === '*') inputOperator('*');
+      else if (e.key === '/') { e.preventDefault(); inputOperator('/'); }
+      else if (e.key === '%') inputOperator('%');
+      else if (e.key === 'Enter' || e.key === '=') calculate();
+      else if (e.key === 'Backspace') backspace();
+      else if (e.key === 'Escape') clearAll();
+    });
+  </script>
+</body>
+</html>
